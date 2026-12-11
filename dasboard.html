@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Fintrack</title>
+  <script src="auth.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-card-hover: #1c273d;
+      --bg-input: #0d1320;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(16, 185, 129, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 88% 10%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-alert {
+      0%, 100% {
+        background-color: #b91c1c;
+        border-color: #fda4af;
+      }
+      50% {
+        background-color: #7f1d1d;
+        border-color: #fb7185;
+      }
+    }
+
+    .alert-over-limit {
+      animation: pulse-alert 1.5s infinite;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 248px;
+      min-height: 100vh;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 120;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.25rem 0.5rem 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #061018;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      color: var(--accent-emerald);
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      padding: 1.2rem 0.65rem 0.45rem;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .nav-link.active .nav-dot {
+      background: var(--accent-emerald);
+      opacity: 1;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(244, 63, 94, 0.22);
+      color: #ffffff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      margin-left: 248px;
+      width: calc(100% - 248px);
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.35rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .page-title span {
+      color: var(--accent-emerald);
+    }
+
+    .page-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.76rem;
+    }
+
+    .date-box label {
+      color: var(--text-secondary);
+    }
+
+    .date-box input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: monospace;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .btn-ghost,
+    .btn-emerald,
+    .btn-blue,
+    .btn-danger-soft {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #04120d;
+      font-weight: 700;
+    }
+
+    .btn-emerald:hover {
+      background: #34d399;
+    }
+
+    .btn-blue {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      font-weight: 700;
+    }
+
+    .btn-blue:hover {
+      background: rgba(6, 182, 212, 0.28);
+      color: #ffffff;
+    }
+
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.24);
+      color: #ffffff;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    /* ================= ACCOUNT TABS BAR ================= */
+    .tabs-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+    }
+
+    .tab-badge {
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-family: monospace;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    /* ================= ACCOUNT META & KPI ================= */
+    .account-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: center;
+      font-size: 0.76rem;
+    }
+
+    .meta-field label {
+      display: block;
+      font-size: 0.68rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.42rem 0.6rem;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .meta-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .meta-highlight-cyan {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .meta-highlight-cyan label {
+      color: #67e8f9;
+    }
+
+    .meta-highlight-amber {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .meta-highlight-amber label {
+      color: #fcd34d;
+    }
+
+    .alert-banner {
+      padding: 0.65rem 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .alert-banner.alert-over-limit {
+      color: #ffffff;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .kpi-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .kpi-box.featured {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
+      border-color: var(--border-accent);
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi-num {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* ================= INPUT WORKSPACE ================= */
+    .input-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-header h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-body {
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      flex: 1;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .select-dark,
+    .input-dark,
+    .textarea-dark {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .select-dark:focus,
+    .input-dark:focus,
+    .textarea-dark:focus {
+      border-color: var(--accent-emerald);
+    }
+
+    .textarea-dark {
+      width: 100%;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .preview-head {
+      padding: 0.5rem 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+    }
+
+    .preview-scroll {
+      max-height: 145px;
+      overflow-y: auto;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .form-grid-12 {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ================= LEDGER TABLE ================= */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    thead th {
+      background: #0c1220;
+      color: var(--text-secondary);
+      font-family: monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr.row-pending {
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .pill-in {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .pill-out {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .status-btn {
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    /* ================= MODAL & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      z-index: 300;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .input-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 1rem;
+      }
+
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      .form-grid-3,
+      .form-grid-12 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .stat-card.highlight {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
+      border-color: var(--border-accent);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .stat-meta {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .module-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+      margin-bottom: 0.5rem;
+    }
+
+    .module-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .module-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .module-metrics {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">FT</div>
+        <div>
+          <div class="brand-name">Fintrack</div>
+          <div class="brand-tag">Dashboard</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Main Navigation</div>
+      <ul class="nav-menu">
+        <li>
+          <a href="dasboard.html" class="nav-link active">
+            <span class="nav-dot"></span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="Deposit_All_Bank.html" class="nav-link">
+            <span class="nav-dot"></span>
+            <span>Deposit_All_Bank</span>
+          </a>
+        </li>
+        <li>
+          <a href="Deposit_Ewallet_Dana.html" class="nav-link">
+            <span class="nav-dot"></span>
+            <span>Deposit_Ewallet_Dana</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </aside>
+
+  <main class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+        <div>
+          <h1 class="page-title">Dashboard Kasir, <span id="displayUser">User</span></h1>
+          <p class="page-sub">Ringkasan Saldo &amp; Mutasi Gabungan Bank dan E-Wallet DANA</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button onclick="refreshSummary()" class="btn-ghost">Refresh Data</button>
+        <div class="user-chip">
+          <span class="live-dot"></span>
+          <span>ONLINE</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="overview-grid">
+      <div class="stat-card highlight">
+        <div class="stat-label" style="color:#67e8f9;">Total Saldo Gabungan</div>
+        <div id="sumTotalSaldo" class="stat-value mono">Rp 0</div>
+        <div class="stat-meta">Bank + E-Wallet DANA (Approved)</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Total Nominal IN</div>
+        <div id="sumTotalIn" class="stat-value mono" style="color:#34d399;">Rp 0</div>
+        <div class="stat-meta">Akumulasi dana masuk terproses</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Total Nominal OUT</div>
+        <div id="sumTotalOut" class="stat-value mono" style="color:#fb7185;">Rp 0</div>
+        <div class="stat-meta">Akumulasi dana keluar terproses</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label" style="color:#fcd34d;">Total Pendingan</div>
+        <div id="sumTotalPending" class="stat-value mono" style="color:#fcd34d;">Rp 0</div>
+        <div class="stat-meta" id="sumPendingCount">0 transaksi pending</div>
+      </div>
+    </section>
+
+    <section class="modules-grid">
+      <div class="module-card">
+        <div>
+          <span class="module-badge">Modul Bank</span>
+          <h2 class="module-title">Deposit_All_Bank.html</h2>
+          <p class="module-desc">Pembukuan mutasi rekening bank (BCA, BRI, BNI, SeaBank, Danamon, Jago, BSI, QRIS, Tukas) dengan Smart Paste tiket dan pantauan batas saldo tampung.</p>
+        </div>
+        <div>
+          <div class="module-metrics">
+            <span style="color:var(--text-secondary);">Saldo Modul Bank:</span>
+            <strong id="bankModSaldo" class="mono" style="color:#34d399;">Rp 0</strong>
+          </div>
+          <a href="Deposit_All_Bank.html" class="btn-emerald" style="width:100%;margin-top:0.85rem;">Buka Deposit All Bank</a>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div>
+          <span class="module-badge">Modul E-Wallet</span>
+          <h2 class="module-title">Deposit_Ewallet_Dana.html</h2>
+          <p class="module-desc">Pembukuan khusus deposit &amp; mutasi E-Wallet DANA multi-akun dengan ekstraksi otomatis tiket, filter tanggal, salin laporan, dan export CSV.</p>
+        </div>
+        <div>
+          <div class="module-metrics">
+            <span style="color:var(--text-secondary);">Saldo Modul E-Wallet DANA:</span>
+            <strong id="danaModSaldo" class="mono" style="color:#67e8f9;">Rp 0</strong>
+          </div>
+          <a href="Deposit_Ewallet_Dana.html" class="btn-blue" style="width:100%;margin-top:0.85rem;">Buka Deposit E-Wallet DANA</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    if (typeof window.requireAuth === "function") {
+      window.requireAuth("displayUser");
+    }
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function () {
+        if (typeof window.logoutUser === "function") {
+          window.logoutUser();
+        } else {
+          sessionStorage.clear();
+          window.location.replace("login.html");
+        }
+      });
+    }
+
+    const menuToggle = document.getElementById("menuToggle");
+    if (menuToggle) {
+      menuToggle.addEventListener("click", function () {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+    }
+
+    function formatRp(n) {
+      return "Rp " + Number(n || 0).toLocaleString("en-US");
+    }
+
+    function calcStorageSummary(storageKey) {
+      const result = { saldo: 0, totalIn: 0, totalOut: 0, pendingAmt: 0, pendingCount: 0 };
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return result;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.accounts)) return result;
+
+        parsed.accounts.forEach(acc => {
+          let bal = Number(acc.saldoAwal) || 0;
+          const txs = Array.isArray(acc.transactions) ? acc.transactions : [];
+          txs.forEach(tx => {
+            const amt = Number(tx.amount) || 0;
+            const fee = Number(tx.fee) || 0;
+            if (tx.status === "APPROVED") {
+              if (tx.type === "IN") {
+                bal += amt - fee;
+                result.totalIn += amt;
+              } else {
+                bal -= (amt + fee);
+                result.totalOut += amt;
+              }
+            } else if (tx.status === "PENDING") {
+              result.pendingAmt += amt;
+              result.pendingCount += 1;
+            }
+          });
+          result.saldo += bal;
+        });
+      } catch (e) {}
+      return result;
+    }
+
+    function refreshSummary() {
+      const bank = calcStorageSummary("deposit_all_bank_v1");
+      const dana = calcStorageSummary("deposit_ewallet_dana_v1");
+
+      const totalSaldo = bank.saldo + dana.saldo;
+      const totalIn = bank.totalIn + dana.totalIn;
+      const totalOut = bank.totalOut + dana.totalOut;
+      const totalPending = bank.pendingAmt + dana.pendingAmt;
+      const pendingCount = bank.pendingCount + dana.pendingCount;
+
+      document.getElementById("sumTotalSaldo").textContent = formatRp(totalSaldo);
+      document.getElementById("sumTotalIn").textContent = formatRp(totalIn);
+      document.getElementById("sumTotalOut").textContent = formatRp(totalOut);
+      document.getElementById("sumTotalPending").textContent = formatRp(totalPending);
+      document.getElementById("sumPendingCount").textContent = `${pendingCount} transaksi pending`;
+
+      document.getElementById("bankModSaldo").textContent = formatRp(bank.saldo);
+      document.getElementById("danaModSaldo").textContent = formatRp(dana.saldo);
+    }
+
+    refreshSummary();
+  </script>
+</body>
+</html>

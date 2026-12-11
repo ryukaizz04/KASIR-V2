@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deposit_Ewallet_Dana — Fintrack</title>
+  <script src="auth.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-card-hover: #1c273d;
+      --bg-input: #0d1320;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(16, 185, 129, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 88% 10%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-alert {
+      0%, 100% {
+        background-color: #b91c1c;
+        border-color: #fda4af;
+      }
+      50% {
+        background-color: #7f1d1d;
+        border-color: #fb7185;
+      }
+    }
+
+    .alert-over-limit {
+      animation: pulse-alert 1.5s infinite;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 248px;
+      min-height: 100vh;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 120;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.25rem 0.5rem 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #061018;
+    }
+
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      color: var(--accent-emerald);
+      font-family: monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      padding: 1.2rem 0.65rem 0.45rem;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.72rem 0.85rem;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--text-primary);
+      border-color: var(--border-accent);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.75;
+    }
+
+    .nav-link.active .nav-dot {
+      background: var(--accent-emerald);
+      opacity: 1;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(244, 63, 94, 0.22);
+      color: #ffffff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      margin-left: 248px;
+      width: calc(100% - 248px);
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.35rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 1rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .page-title span {
+      color: var(--accent-emerald);
+    }
+
+    .page-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.42rem 0.7rem;
+      font-size: 0.76rem;
+    }
+
+    .date-box label {
+      color: var(--text-secondary);
+    }
+
+    .date-box input[type="date"] {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: monospace;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .btn-ghost,
+    .btn-emerald,
+    .btn-blue,
+    .btn-danger-soft {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #04120d;
+      font-weight: 700;
+    }
+
+    .btn-emerald:hover {
+      background: #34d399;
+    }
+
+    .btn-blue {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      font-weight: 700;
+    }
+
+    .btn-blue:hover {
+      background: rgba(6, 182, 212, 0.28);
+      color: #ffffff;
+    }
+
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.24);
+      color: #ffffff;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: monospace;
+      font-size: 0.78rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    /* ================= ACCOUNT TABS BAR ================= */
+    .tabs-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+    }
+
+    .tab-badge {
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-family: monospace;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    /* ================= ACCOUNT META & KPI ================= */
+    .account-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: center;
+      font-size: 0.76rem;
+    }
+
+    .meta-field label {
+      display: block;
+      font-size: 0.68rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.42rem 0.6rem;
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .meta-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .meta-highlight-cyan {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .meta-highlight-cyan label {
+      color: #67e8f9;
+    }
+
+    .meta-highlight-amber {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .meta-highlight-amber label {
+      color: #fcd34d;
+    }
+
+    .alert-banner {
+      padding: 0.65rem 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .alert-banner.alert-over-limit {
+      color: #ffffff;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .kpi-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .kpi-box.featured {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
+      border-color: var(--border-accent);
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      font-family: monospace;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi-num {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* ================= INPUT WORKSPACE ================= */
+    .input-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .panel-header h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-body {
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      flex: 1;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .select-dark,
+    .input-dark,
+    .textarea-dark {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .select-dark:focus,
+    .input-dark:focus,
+    .textarea-dark:focus {
+      border-color: var(--accent-emerald);
+    }
+
+    .textarea-dark {
+      width: 100%;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .preview-head {
+      padding: 0.5rem 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+    }
+
+    .preview-scroll {
+      max-height: 145px;
+      overflow-y: auto;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .form-grid-12 {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ================= LEDGER TABLE ================= */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      padding: 0.85rem 1.15rem;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    thead th {
+      background: #0c1220;
+      color: var(--text-secondary);
+      font-family: monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    tbody tr.row-pending {
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .pill-in {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .pill-out {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .status-btn {
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .status-approved {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    /* ================= MODAL & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      z-index: 300;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .input-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-wrapper {
+        margin-left: 0;
+        width: 100%;
+        padding: 1rem;
+      }
+
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      .form-grid-3,
+      .form-grid-12 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR FINTRACK -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-mark">FT</div>
+        <div>
+          <div class="brand-name">Fintrack</div>
+          <div class="brand-tag">Deposit_Ewallet_Dana</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Main Navigation</div>
+      <ul class="nav-menu">
+        <li>
+          <a href="dasboard.html" class="nav-link">
+            <span class="nav-dot"></span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="Deposit_All_Bank.html" class="nav-link ">
+            <span class="nav-dot"></span>
+            <span>Deposit_All_Bank</span>
+          </a>
+        </li>
+        <li>
+          <a href="Deposit_Ewallet_Dana.html" class="nav-link active">
+            <span class="nav-dot"></span>
+            <span>Deposit_Ewallet_Dana</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+        <div>
+          <h1 class="page-title">Deposit_Ewallet_Dana, <span id="displayUser">User</span></h1>
+          <p class="page-sub">Pembukuan Kasir Khusus Deposit &amp; Mutasi E-Wallet DANA</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="date-box">
+          <label for="filterDate">Tanggal:</label>
+          <input type="date" id="filterDate" onchange="renderAll()" />
+          <button onclick="clearDateFilter()" style="background:none;border:none;color:#67e8f9;cursor:pointer;text-decoration:underline;font-size:0.74rem;">Semua</button>
+        </div>
+
+        <button onclick="copyWhatsAppReport()" class="btn-ghost">Salin Laporan</button>
+        <button onclick="exportCSV()" class="btn-emerald">Export CSV/Excel</button>
+
+        <div class="user-chip">
+          <span class="live-dot"></span>
+          <span>ACTIVE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SUB-ACCOUNT TABS -->
+    <div class="tabs-strip no-scrollbar" id="accountTabsContainer"></div>
+
+    <!-- ACCOUNT HEADER & KPI SUMMARY -->
+    <section class="account-shell">
+      <div class="meta-grid">
+        <div class="meta-field">
+          <label>Nama Akun E-Wallet DANA</label>
+          <input id="metaNamaRek" onchange="updateAccountMeta('namaRek', this.value)" class="meta-input" style="font-weight:700;" />
+        </div>
+        <div class="meta-field">
+          <label>Nomor HP / ID DANA</label>
+          <input id="metaNoRek" onchange="updateAccountMeta('noRek', this.value)" class="meta-input mono" style="font-weight:700;" />
+        </div>
+        <div class="meta-field">
+          <label>Username / Kode</label>
+          <div style="display:flex;gap:0.4rem;">
+            <input id="metaUserId" onchange="updateAccountMeta('userId', this.value)" placeholder="ID" class="meta-input mono" style="width:62%;" />
+            <input id="metaKodeAkses" onchange="updateAccountMeta('kodeAkses', this.value)" placeholder="Kode" class="meta-input mono" style="width:38%;" />
+          </div>
+        </div>
+        <div class="meta-field">
+          <label>PIN DANA</label>
+          <input id="metaMpin" onchange="updateAccountMeta('mpin', this.value)" class="meta-input mono" />
+        </div>
+        <div class="meta-field meta-highlight-cyan">
+          <label>Saldo Awal (Editable)</label>
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span class="mono" style="color:#67e8f9;font-weight:700;">Rp</span>
+            <input id="metaSaldoAwal" type="number" onchange="updateAccountMeta('saldoAwal', Number(this.value))" class="meta-input mono" style="font-weight:700;" />
+          </div>
+        </div>
+        <div class="meta-field meta-highlight-amber">
+          <label>Max Saldo Tampung</label>
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <span class="mono" style="color:#fcd34d;font-weight:700;">Rp</span>
+            <input id="metaMaxSaldo" type="number" onchange="updateAccountMeta('maxSaldo', Number(this.value))" class="meta-input mono" style="font-weight:700;" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button onclick="resetCurrentAccountTx()" class="btn-danger-soft">Reset Mutasi</button>
+        </div>
+      </div>
+
+      <div id="maxSaldoBanner" class="alert-banner">
+        MAX SALDO TAMPUNG Rp 2,000,000 — STATUS AMAN
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-title">Nominal IN (Masuk)</div>
+          <div id="kpiIn" class="kpi-num mono" style="color:#34d399;">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Nominal OUT (Keluar)</div>
+          <div id="kpiOut" class="kpi-num mono" style="color:#fb7185;">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Total Biaya Admin</div>
+          <div id="kpiBiaya" class="kpi-num mono" style="color:#fbbf24;">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Total Dana In/Out</div>
+          <div id="kpiNet" class="kpi-num mono">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title" style="color:#fcd34d;">Pendingan</div>
+          <div id="kpiPending" class="kpi-num mono" style="color:#fcd34d;">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title" style="color:#6ee7b7;">Terproses (Approved)</div>
+          <div id="kpiApproved" class="kpi-num mono" style="color:#6ee7b7;">0</div>
+        </div>
+        <div class="kpi-box featured">
+          <div class="kpi-title" style="color:#67e8f9;">Saldo Akhir (DEPOSIT E-WALLET DANA)</div>
+          <div id="kpiSaldoAkhir" class="kpi-num mono" style="color:#ffffff;font-size:1.25rem;">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMART PASTE & MANUAL INPUT -->
+    <section class="input-workspace">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Input Otomatis Deposit E-Wallet DANA (Smart Paste Tiket / Mutasi)</h2>
+          <div style="display:flex;gap:0.4rem;">
+            <button onclick="fillSamplePaste()" class="btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.72rem;color:#6ee7b7;">Isi Contoh Tiket</button>
+            <button onclick="clearSmartPaste()" class="btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.72rem;">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="control-row">
+            <span>Tempel tiket Deposit/Withdraw atau baris mutasi:</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <select id="pasteDefaultType" onchange="parseSmartText()" class="select-dark">
+                <option value="AUTO">Deteksi Otomatis</option>
+                <option value="IN">Semua IN (Masuk)</option>
+                <option value="OUT">Semua OUT (Keluar)</option>
+              </select>
+              <select id="pasteDefaultStatus" onchange="parseSmartText()" class="select-dark">
+                <option value="APPROVED">Status: Terproses</option>
+                <option value="PENDING">Status: Pendingan</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea id="smartPasteArea" oninput="parseSmartText()" rows="4"
+            placeholder="Paste tiket Deposit/Withdraw di sini...&#10;Contoh:&#10;1      ryu222&#10;Deposit 2026-12-09 21:13:48 150,000 0.00&#10;G1  BANK DANA, 081212121212, test  From : test - 081212121212 (DANA)&#10;To : DAMAMON,3686376702,BAGAS SUPRIYADI -  Profil"
+            class="textarea-dark mono"></textarea>
+
+          <div class="preview-box">
+            <div class="preview-head">
+              <span id="parseCountLabel" style="font-weight:700;color:#6ee7b7;">0 transaksi valid terdeteksi</span>
+              <span style="color:var(--text-secondary);">User ID · Nama Pengirim · Jumlah</span>
+            </div>
+            <div class="preview-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>User ID</th>
+                    <th>Nama Pengirim</th>
+                    <th>Tipe</th>
+                    <th style="text-align:right;">Jumlah</th>
+                    <th style="text-align:right;">Biaya</th>
+                  </tr>
+                </thead>
+                <tbody id="parsePreviewBody" class="mono">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:var(--text-secondary);font-family:'Inter',sans-serif;">Belum ada teks tiket yang di-paste.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <button onclick="parseSmartText()" class="btn-ghost">Pratinjau Deteksi</button>
+            <button onclick="commitSmartPaste()" class="btn-blue">+ Proses &amp; Masukkan ke Tabel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>Input Manual Cepat — Deposit E-Wallet DANA</h2>
+          <button onclick="setNowTime()" class="btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.72rem;">Waktu Sekarang</button>
+        </div>
+
+        <form onsubmit="handleManualSubmit(event)" class="panel-body" style="justify-content:space-between;">
+          <div class="form-grid-3">
+            <div>
+              <label class="field-label" for="manDate">Tanggal</label>
+              <input type="date" id="manDate" required class="input-dark" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="manTime">Jam (HH:MM:SS)</label>
+              <input type="text" id="manTime" placeholder="00:01:14" required class="input-dark mono" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="manUser">User ID</label>
+              <input type="text" id="manUser" placeholder="cth: ryu222" class="input-dark mono" style="width:100%;" />
+            </div>
+          </div>
+
+          <div class="form-grid-12">
+            <div>
+              <label class="field-label" for="manName">Nama Pengirim / Tujuan *</label>
+              <input type="text" id="manName" placeholder="cth: Ridho Sumbangi" required class="input-dark" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-label" for="manType">Jenis</label>
+              <select id="manType" class="select-dark" style="width:100%;">
+                <option value="IN">IN (Masuk)</option>
+                <option value="OUT">OUT (Keluar)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="manStatus">Status</label>
+              <select id="manStatus" class="select-dark" style="width:100%;">
+                <option value="APPROVED">Terproses</option>
+                <option value="PENDING">Pendingan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="manAmount">Jumlah / Nominal (Rp) *</label>
+              <input type="number" id="manAmount" placeholder="150000" min="1" required class="input-dark mono" style="width:100%;font-weight:700;" />
+            </div>
+            <div>
+              <label class="field-label" for="manFee">Biaya Admin (Rp)</label>
+              <input type="number" id="manFee" placeholder="0" min="0" value="0" class="input-dark mono" style="width:100%;" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-emerald" style="width:100%;padding:0.7rem;">
+            + Tambah Transaksi Deposit E-Wallet DANA
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- LEDGER TABLE -->
+    <section class="table-card">
+      <div class="table-toolbar">
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <h3 style="font-size:0.88rem;font-weight:700;">TABEL MUTASI DEPOSIT E-WALLET DANA &amp; SALDO BERJALAN</h3>
+          <span id="txCountBadge" class="mono" style="font-size:0.72rem;background:var(--bg-card);border:1px solid var(--border-subtle);padding:0.15rem 0.55rem;border-radius:999px;color:var(--text-secondary);">0 baris</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <select id="statusFilter" onchange="renderAll()" class="select-dark">
+            <option value="ALL">Semua Status</option>
+            <option value="APPROVED">Hanya Terproses</option>
+            <option value="PENDING">Hanya Pendingan</option>
+          </select>
+          <input type="text" id="searchInput" oninput="renderAll()" placeholder="Cari User ID / Nama / Nominal..." class="input-dark" style="width:210px;" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:center;">No</th>
+              <th>Tanggal</th>
+              <th>Jam</th>
+              <th>User ID</th>
+              <th>Nama Pengirim / Keterangan</th>
+              <th style="text-align:right;color:#34d399;">Nominal IN</th>
+              <th style="text-align:right;color:#fb7185;">Nominal OUT</th>
+              <th style="text-align:right;">Biaya</th>
+              <th style="text-align:right;color:#67e8f9;">Saldo Berjalan</th>
+              <th style="text-align:center;">Status</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL ADD ACCOUNT -->
+  <div id="addAccountModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.75rem;border-bottom:1px solid var(--border-subtle);margin-bottom:1rem;">
+        <h3 style="font-size:0.95rem;font-weight:700;">Tambah Tab Akun Deposit E-Wallet DANA</h3>
+        <button onclick="closeAddAccountModal()" style="background:none;border:none;color:var(--text-secondary);font-size:1rem;cursor:pointer;">&#10005;</button>
+      </div>
+      <form onsubmit="createNewAccount(event)" style="display:flex;flex-direction:column;gap:0.75rem;font-size:0.78rem;">
+        <div>
+          <label class="field-label">Nama Tab / Rekening / Akun *</label>
+          <input type="text" id="newAccName" placeholder="cth: DANA 4 / KASIR PAGI" required class="input-dark" style="width:100%;" />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Nomor Rekening / HP</label>
+            <input type="text" id="newAccNo" placeholder="081212121212" class="input-dark mono" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">User ID / Kode</label>
+            <input type="text" id="newAccUser" placeholder="USER123" class="input-dark mono" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Saldo Awal (Rp)</label>
+            <input type="number" id="newAccSaldo" value="0" class="input-dark mono" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">Max Saldo Tampung (Rp)</label>
+            <input type="number" id="newAccMax" value="2000000" class="input-dark mono" style="width:100%;" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.4rem;">
+          <button type="button" onclick="closeAddAccountModal()" class="btn-ghost">Batal</button>
+          <button type="submit" class="btn-emerald">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast-box">Notifikasi</div>
+
+  <script>
+    if (typeof window.requireAuth === "function") {
+      window.requireAuth("displayUser");
+    }
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", function () {
+        if (typeof window.logoutUser === "function") {
+          window.logoutUser();
+        } else {
+          sessionStorage.clear();
+          window.location.replace("login.html");
+        }
+      });
+    }
+
+    const menuToggle = document.getElementById("menuToggle");
+    if (menuToggle) {
+      menuToggle.addEventListener("click", function () {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+    }
+
+    const STORAGE_KEY = 'deposit_ewallet_dana_v1';
+    const DEFAULT_DATA = {
+      activeAccountId: 'dana1',
+      accounts: [
+        { id: 'dana1', namaRek: 'DANA 1 / UTAMA', noRek: '081212121212', userId: 'DANA01', kodeAkses: '-', mpin: '123456', saldoAwal: 0, maxSaldo: 2000000, transactions: [] },
+        { id: 'dana2', namaRek: 'DANA 2 / CADANGAN', noRek: '081298765432', userId: 'DANA02', kodeAkses: '-', mpin: '123456', saldoAwal: 0, maxSaldo: 2000000, transactions: [] },
+        { id: 'dana3', namaRek: 'DANA 3 / TAMPUNG', noRek: '085711223344', userId: 'DANA03', kodeAkses: '-', mpin: '123456', saldoAwal: 0, maxSaldo: 5000000, transactions: [] },
+        { id: 'dana_pending', namaRek: 'PENDINGAN DANA', noRek: 'HOLD-DANA', userId: 'PENDING', kodeAkses: '-', mpin: '-', saldoAwal: 0, maxSaldo: 10000000, transactions: [] }
+      ]
+    };
+
+    let state = loadState();
+    let parsedBatch = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveAccount() {
+      return state.accounts.find(a => a.id === state.activeAccountId) || state.accounts[0];
+    }
+
+    function formatRp(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => {
+        el.classList.remove('show');
+      }, 2600);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function setNowTime() {
+      const now = new Date();
+      document.getElementById('manDate').value = getTodayISO();
+      document.getElementById('manTime').value = now.toTimeString().split(' ')[0];
+    }
+
+    function clearDateFilter() {
+      document.getElementById('filterDate').value = '';
+      renderAll();
+    }
+
+    function switchAccount(id) {
+      state.activeAccountId = id;
+      saveState();
+      renderAll();
+    }
+
+    function updateAccountMeta(field, value) {
+      const acc = getActiveAccount();
+      acc[field] = value;
+      saveState();
+      renderAll();
+      showToast('Data diperbarui');
+    }
+
+    function openAddAccountModal() {
+      document.getElementById('addAccountModal').classList.add('show');
+    }
+
+    function closeAddAccountModal() {
+      document.getElementById('addAccountModal').classList.remove('show');
+    }
+
+    function createNewAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('newAccName').value.trim();
+      if (!name) return;
+      const newAcc = {
+        id: 'acc_' + Date.now(),
+        namaRek: name,
+        noRek: document.getElementById('newAccNo').value.trim() || '-',
+        userId: document.getElementById('newAccUser').value.trim() || '-',
+        kodeAkses: '-',
+        mpin: '-',
+        saldoAwal: Number(document.getElementById('newAccSaldo').value) || 0,
+        maxSaldo: Number(document.getElementById('newAccMax').value) || 2000000,
+        transactions: []
+      };
+      state.accounts.push(newAcc);
+      state.activeAccountId = newAcc.id;
+      saveState();
+      closeAddAccountModal();
+      e.target.reset();
+      renderAll();
+      showToast('Tab akun baru ditambahkan');
+    }
+
+    function fillSamplePaste() {
+      const provider = 'DANA';
+      const sample = [
+        '1      ryu222',
+        'Deposit 2026-12-09 21:13:48 150,000 0.00',
+        `G1  BANK ${provider}, 081212121212, test  From : test - 081212121212 (${provider})`,
+        'To : DAMAMON,3686376702,BAGAS SUPRIYADI -  Profil',
+        '',
+        '2      edolagi',
+        'Deposit 2026-12-09 21:18:10 200,000 0.00',
+        `G1  ${provider}, 085711223344, Ridho Sumbangi  From : Ridho Sumbangi - 085711223344 (${provider})`,
+        'To : BCA,7630481915,UMI MAISYAROH -  Profil'
+      ].join('\n');
+      document.getElementById('smartPasteArea').value = sample;
+      parseSmartText();
+    }
+
+    function clearSmartPaste() {
+      document.getElementById('smartPasteArea').value = '';
+      parsedBatch = [];
+      renderParsePreview();
+    }
+
+    function parseSmartText() {
+      const raw = document.getElementById('smartPasteArea').value;
+      const defaultType = document.getElementById('pasteDefaultType').value;
+      const defaultStatus = document.getElementById('pasteDefaultStatus').value;
+      const filterDate = document.getElementById('filterDate').value || getTodayISO();
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        const nextLine = lines[i + 1] || '';
+
+        const isTicketHeader = /^\d+\s+[A-Za-z0-9_.-]+$/.test(line) && /^(Deposit|Withdraw|WD|DP)\b/i.test(nextLine);
+        const isTicketDirect = /^(Deposit|Withdraw|WD|DP)\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/i.test(line);
+
+        if (isTicketHeader || isTicketDirect) {
+          let userId = '-';
+          let detailIdx = i;
+
+          if (isTicketHeader) {
+            const headerParts = line.split(/\s+/);
+            userId = headerParts[1] || '-';
+            detailIdx = i + 1;
+          }
+
+          const detailLine = lines[detailIdx] || '';
+          const typeMatch = detailLine.match(/^(Deposit|Withdraw|WD|DP)\b/i);
+          const dateMatch = detailLine.match(/(\d{4}-\d{2}-\d{2})/);
+          const timeMatch = detailLine.match(/(\d{2}:\d{2}:\d{2})/);
+
+          let type = 'IN';
+          if (defaultType === 'IN' || defaultType === 'OUT') {
+            type = defaultType;
+          } else if (typeMatch && /withdraw|wd/i.test(typeMatch[1])) {
+            type = 'OUT';
+          }
+
+          const afterTime = timeMatch
+            ? detailLine.slice(detailLine.indexOf(timeMatch[1]) + timeMatch[1].length).trim()
+            : detailLine;
+          const amountTokens = afterTime.split(/\s+/);
+          let amount = 0;
+          if (amountTokens.length > 0) {
+            const firstNum = Number(amountTokens[0].replace(/[^0-9.-]/g, ''));
+            if (!isNaN(firstNum) && firstNum > 0) {
+              amount = Math.round(firstNum);
+            }
+          }
+
+          let senderName = '';
+          let consumed = detailIdx - i + 1;
+
+          for (let j = detailIdx + 1; j < Math.min(detailIdx + 4, lines.length); j++) {
+            const sub = lines[j];
+            if (/^\d+\s+[A-Za-z0-9_.-]+$/.test(sub) && /^(Deposit|Withdraw|WD|DP)\b/i.test(lines[j + 1] || '')) break;
+
+            if (/From\s*:/i.test(sub)) {
+              const fromMatch = sub.match(/From\s*:\s*([^-(\n]+)/i);
+              if (fromMatch && fromMatch[1].trim()) {
+                senderName = fromMatch[1].trim();
+              } else {
+                const beforeFrom = sub.split(/From\s*:/i)[0];
+                const commaParts = beforeFrom.split(',').map(s => s.trim()).filter(Boolean);
+                if (commaParts.length >= 3) senderName = commaParts[2];
+              }
+              consumed = j - i + 1;
+            } else if (/^To\s*:/i.test(sub)) {
+              consumed = j - i + 1;
+              break;
+            }
+          }
+
+          if (!senderName) senderName = userId !== '-' ? userId : 'Transfer';
+
+          if (amount > 0) {
+            results.push({
+              date: dateMatch ? dateMatch[1] : filterDate,
+              time: timeMatch ? timeMatch[1] : new Date().toTimeString().split(' ')[0],
+              user: userId,
+              name: senderName,
+              type,
+              amount,
+              fee: 0,
+              status: defaultStatus
+            });
+          }
+
+          i += consumed;
+          continue;
+        }
+
+        let clean = line;
+        const tMatch = clean.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
+        let timeStr = new Date().toTimeString().split(' ')[0];
+        if (tMatch) {
+          timeStr = tMatch[1].length === 5 ? tMatch[1] + ':00' : tMatch[1].padStart(8, '0');
+          clean = clean.replace(tMatch[0], ' ');
+        }
+
+        let type = 'IN';
+        if (defaultType === 'IN' || defaultType === 'OUT') {
+          type = defaultType;
+        } else {
+          if (/\b(DB|DR|OUT|KELUAR|TARIK|DEBIT|TRANSFER KE|WD)\b/i.test(clean) || /-\s*\d/.test(clean)) {
+            type = 'OUT';
+          }
+        }
+        clean = clean.replace(/\b(CR|DB|DR|IN|OUT|KELUAR|MASUK)\b/gi, ' ');
+
+        const numMatches = clean.match(/(?:Rp\.?\s*)?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\b\d{4,}\b/g);
+        if (numMatches && numMatches.length > 0) {
+          const parsedNums = numMatches.map(n => {
+            const stripped = n.replace(/Rp\.?\s*/gi, '').replace(/[.,]\d{2}$/, '').replace(/[^0-9]/g, '');
+            return { raw: n, val: Number(stripped) };
+          }).filter(x => x.val > 0);
+
+          if (parsedNums.length > 0) {
+            const amountObj = parsedNums[0];
+            const amount = amountObj.val;
+            let fee = 0;
+
+            clean = clean.replace(amountObj.raw, ' ');
+            if (parsedNums.length > 1 && parsedNums[1].val < amount) {
+              fee = parsedNums[1].val;
+              clean = clean.replace(parsedNums[1].raw, ' ');
+            }
+
+            clean = clean.replace(/[\t|,;]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const tokens = clean.split(' ').filter(Boolean);
+
+            let user = '-';
+            let name = 'Mutasi Otomatis';
+
+            if (tokens.length === 1) {
+              if (/[0-9]/.test(tokens[0])) {
+                user = tokens[0];
+                name = tokens[0];
+              } else {
+                name = tokens[0];
+              }
+            } else if (tokens.length >= 2) {
+              if (/[0-9]/.test(tokens[0]) || tokens[0] === tokens[0].toLowerCase()) {
+                user = tokens[0];
+                name = tokens.slice(1).join(' ');
+              } else {
+                name = tokens.join(' ');
+              }
+            }
+
+            results.push({
+              date: filterDate,
+              time: timeStr,
+              user,
+              name,
+              type,
+              amount,
+              fee,
+              status: defaultStatus
+            });
+          }
+        }
+
+        i++;
+      }
+
+      parsedBatch = results;
+      renderParsePreview();
+    }
+
+    function renderParsePreview() {
+      const label = document.getElementById('parseCountLabel');
+      const tbody = document.getElementById('parsePreviewBody');
+      label.textContent = `${parsedBatch.length} transaksi valid terdeteksi`;
+
+      if (parsedBatch.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);font-family:'Inter',sans-serif;">Belum ada teks valid yang terdeteksi. Tempel teks tiket atau mutasi di atas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = parsedBatch.map(item => `
+        <tr>
+          <td style="color:var(--text-secondary);">${item.time}</td>
+          <td style="font-weight:700;color:#67e8f9;">${item.user}</td>
+          <td style="font-family:'Inter',sans-serif;font-weight:600;color:var(--text-primary);">${item.name}</td>
+          <td><span class="${item.type === 'IN' ? 'pill-in' : 'pill-out'}">${item.type}</span></td>
+          <td style="text-align:right;font-weight:700;">${formatRp(item.amount)}</td>
+          <td style="text-align:right;color:var(--text-secondary);">${formatRp(item.fee)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function commitSmartPaste() {
+      if (parsedBatch.length === 0) parseSmartText();
+      if (parsedBatch.length === 0) {
+        showToast('Tidak ada data valid untuk dimasukkan');
+        return;
+      }
+
+      const acc = getActiveAccount();
+      parsedBatch.forEach((item, idx) => {
+        acc.transactions.push({
+          id: 'tx_' + Date.now() + '_' + idx,
+          ...item
+        });
+      });
+
+      const count = parsedBatch.length;
+      clearSmartPaste();
+      saveState();
+      renderAll();
+      showToast(`${count} transaksi berhasil dimasukkan ke ${acc.namaRek}`);
+    }
+
+    function handleManualSubmit(e) {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      const tx = {
+        id: 'tx_' + Date.now(),
+        date: document.getElementById('manDate').value || getTodayISO(),
+        time: document.getElementById('manTime').value.trim() || '00:00:00',
+        user: document.getElementById('manUser').value.trim() || '-',
+        name: document.getElementById('manName').value.trim(),
+        type: document.getElementById('manType').value,
+        amount: Number(document.getElementById('manAmount').value) || 0,
+        fee: Number(document.getElementById('manFee').value) || 0,
+        status: document.getElementById('manStatus').value
+      };
+
+      acc.transactions.push(tx);
+      saveState();
+      renderAll();
+
+      document.getElementById('manUser').value = '';
+      document.getElementById('manName').value = '';
+      document.getElementById('manAmount').value = '';
+      document.getElementById('manFee').value = '0';
+      setNowTime();
+      document.getElementById('manUser').focus();
+      showToast('Transaksi ditambahkan');
+    }
+
+    function toggleTxStatus(txId) {
+      const acc = getActiveAccount();
+      const tx = acc.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.status = tx.status === 'APPROVED' ? 'PENDING' : 'APPROVED';
+      saveState();
+      renderAll();
+    }
+
+    function deleteTx(txId) {
+      const acc = getActiveAccount();
+      acc.transactions = acc.transactions.filter(t => t.id !== txId);
+      saveState();
+      renderAll();
+      showToast('Baris dihapus');
+    }
+
+    function resetCurrentAccountTx() {
+      const acc = getActiveAccount();
+      if (!confirm(`Hapus semua riwayat mutasi pada tab "${acc.namaRek}"?`)) return;
+      acc.transactions = [];
+      saveState();
+      renderAll();
+      showToast('Mutasi dikosongkan');
+    }
+
+    function renderAll() {
+      const acc = getActiveAccount();
+      const dateFilter = document.getElementById('filterDate').value;
+      const statusFilter = document.getElementById('statusFilter').value;
+      const searchQ = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      document.getElementById('accountTabsContainer').innerHTML = state.accounts.map(a => {
+        const isActive = a.id === acc.id;
+        const pendingCount = a.transactions.filter(t => t.status === 'PENDING').length;
+        return `
+          <button onclick="switchAccount('${a.id}')" class="tab-btn ${isActive ? 'active' : ''}">
+            <span>${a.namaRek}</span>
+            ${pendingCount > 0 ? `<span class="tab-badge">${pendingCount}</span>` : ''}
+          </button>
+        `;
+      }).join('') + `
+        <button onclick="openAddAccountModal()" class="btn-emerald" style="padding:0.42rem 0.75rem;font-size:0.74rem;white-space:nowrap;">
+          + Akun DANA
+        </button>
+      `;
+
+      document.getElementById('metaNamaRek').value = acc.namaRek;
+      document.getElementById('metaNoRek').value = acc.noRek;
+      document.getElementById('metaUserId').value = acc.userId;
+      document.getElementById('metaKodeAkses').value = acc.kodeAkses;
+      document.getElementById('metaMpin').value = acc.mpin;
+      document.getElementById('metaSaldoAwal').value = acc.saldoAwal;
+      document.getElementById('metaMaxSaldo').value = acc.maxSaldo;
+
+      const dateMatchedTxs = acc.transactions.filter(t => !dateFilter || t.date === dateFilter);
+
+      let runningBalance = Number(acc.saldoAwal) || 0;
+      let totalIn = 0;
+      let totalOut = 0;
+      let totalBiaya = 0;
+      let totalPending = 0;
+      let totalApproved = 0;
+
+      const enrichedRows = dateMatchedTxs.map((tx, index) => {
+        const amt = Number(tx.amount) || 0;
+        const fee = Number(tx.fee) || 0;
+
+        if (tx.status === 'APPROVED') {
+          if (tx.type === 'IN') {
+            runningBalance += amt - fee;
+            totalIn += amt;
+            totalApproved += amt;
+          } else {
+            runningBalance -= (amt + fee);
+            totalOut += amt;
+          }
+          totalBiaya += fee;
+        } else {
+          totalPending += amt;
+        }
+
+        return {
+          ...tx,
+          rowNo: index + 1,
+          runningBalance
+        };
+      });
+
+      document.getElementById('kpiIn').textContent = formatRp(totalIn);
+      document.getElementById('kpiOut').textContent = formatRp(totalOut);
+      document.getElementById('kpiBiaya').textContent = formatRp(totalBiaya);
+      document.getElementById('kpiNet').textContent = formatRp(totalIn - totalOut - totalBiaya);
+      document.getElementById('kpiPending').textContent = formatRp(totalPending);
+      document.getElementById('kpiApproved').textContent = formatRp(totalApproved);
+      document.getElementById('kpiSaldoAkhir').textContent = formatRp(runningBalance);
+
+      const banner = document.getElementById('maxSaldoBanner');
+      const maxLimit = Number(acc.maxSaldo) || 0;
+      if (maxLimit > 0 && runningBalance > maxLimit) {
+        const over = runningBalance - maxLimit;
+        banner.className = 'alert-banner alert-over-limit';
+        banner.textContent = `PERINGATAN: SALDO MELEBIHI MAX TAMPUNG Rp ${formatRp(maxLimit)} (LEBIH Rp ${formatRp(over)} — SEGERA TARIK / PINDAH DANA)`;
+      } else {
+        banner.className = 'alert-banner';
+        banner.textContent = `MAX SALDO TAMPUNG Rp ${formatRp(maxLimit)} — STATUS AMAN`;
+      }
+
+      const visibleRows = enrichedRows.filter(r => {
+        if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+        if (searchQ) {
+          const hay = `${r.user} ${r.name} ${r.amount} ${r.time}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('txCountBadge').textContent = `${visibleRows.length} baris`;
+
+      const tbody = document.getElementById('ledgerTableBody');
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" style="padding:2.2rem 1rem;text-align:center;color:var(--text-secondary);">
+              Belum ada transaksi yang ditampilkan pada <strong>${acc.namaRek}</strong>. Gunakan <strong>Input Otomatis (Smart Paste)</strong> atau <strong>Input Manual</strong> di atas.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = visibleRows.map(r => {
+        const isPending = r.status === 'PENDING';
+        return `
+          <tr class="${isPending ? 'row-pending' : ''}">
+            <td style="text-align:center;color:var(--text-secondary);" class="mono">${r.rowNo}</td>
+            <td style="color:var(--text-secondary);" class="mono">${r.date}</td>
+            <td class="mono">${r.time}</td>
+            <td class="mono" style="font-weight:700;color:#67e8f9;">${r.user}</td>
+            <td style="font-weight:600;">${r.name}</td>
+            <td style="text-align:right;font-weight:700;color:${r.type === 'IN' ? '#34d399' : '#475569'};" class="mono">
+              ${r.type === 'IN' ? formatRp(r.amount) : '-'}
+            </td>
+            <td style="text-align:right;font-weight:700;color:${r.type === 'OUT' ? '#fb7185' : '#475569'};" class="mono">
+              ${r.type === 'OUT' ? formatRp(r.amount) : '-'}
+            </td>
+            <td style="text-align:right;color:var(--text-secondary);" class="mono">${r.fee > 0 ? formatRp(r.fee) : '-'}</td>
+            <td style="text-align:right;font-weight:700;color:${isPending ? '#fcd34d' : '#ffffff'};" class="mono">
+              ${formatRp(r.runningBalance)}
+            </td>
+            <td style="text-align:center;">
+              <button onclick="toggleTxStatus('${r.id}')" title="Klik untuk ubah status Terproses / Pendingan"
+                class="status-btn ${isPending ? 'status-pending' : 'status-approved'}">
+                ${isPending ? 'PENDINGAN' : 'TERPROSES'}
+              </button>
+            </td>
+            <td style="text-align:center;">
+              <button onclick="deleteTx('${r.id}')" title="Hapus Baris" class="btn-danger-soft" style="padding:0.22rem 0.5rem;font-size:0.72rem;">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyWhatsAppReport() {
+      const acc = getActiveAccount();
+      const saldoAkhir = document.getElementById('kpiSaldoAkhir').textContent;
+      const totalIn = document.getElementById('kpiIn').textContent;
+      const totalOut = document.getElementById('kpiOut').textContent;
+      const pending = document.getElementById('kpiPending').textContent;
+
+      const text = [
+        `*LAPORAN DEPOSIT E-WALLET DANA - ${acc.namaRek}*`,
+        `No Rek/HP: ${acc.noRek} | ID: ${acc.userId}`,
+        `Saldo Awal: Rp ${formatRp(acc.saldoAwal)}`,
+        `Total IN: Rp ${totalIn}`,
+        `Total OUT: Rp ${totalOut}`,
+        `Pendingan: Rp ${pending}`,
+        `*Saldo Akhir: Rp ${saldoAkhir}*`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Laporan ringkas disalin ke clipboard!');
+        }).catch(() => {
+          showToast('Gagal menyalin otomatis, cek izin clipboard browser');
+        });
+      } else {
+        showToast('Clipboard tidak didukung di browser ini');
+      }
+    }
+
+    function exportCSV() {
+      const acc = getActiveAccount();
+      let running = Number(acc.saldoAwal) || 0;
+      const rows = [
+        ['No', 'Tanggal', 'Jam', 'User ID', 'Nama Pengirim', 'Tipe', 'Nominal IN', 'Nominal OUT', 'Biaya', 'Saldo Berjalan', 'Status']
+      ];
+
+      acc.transactions.forEach((t, idx) => {
+        const amt = Number(t.amount) || 0;
+        const fee = Number(t.fee) || 0;
+        if (t.status === 'APPROVED') {
+          running += t.type === 'IN' ? (amt - fee) : -(amt + fee);
+        }
+        rows.push([
+          idx + 1,
+          t.date,
+          t.time,
+          `"${String(t.user || '').replace(/"/g, '""')}"`,
+          `"${String(t.name || '').replace(/"/g, '""')}"`,
+          t.type,
+          t.type === 'IN' ? amt : 0,
+          t.type === 'OUT' ? amt : 0,
+          fee,
+          running,
+          t.status
+        ]);
+      });
+
+      const csvString = rows.map(e => e.join(',')).join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Deposit_Ewallet_Dana_${acc.namaRek.replace(/[^a-zA-Z0-9]/g, '_')}_${getTodayISO()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('File CSV berhasil diunduh');
+    }
+
+    setNowTime();
+    renderAll();
+  </script>
+</body>
+</html>

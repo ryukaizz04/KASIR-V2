@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Fintrack</title>
+  <script src="auth.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-panel: #111827;
+      --bg-card: #161f30;
+      --bg-input: #0d1320;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(16, 185, 129, 0.5);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.14) 0%, transparent 42%);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      color: #04120d;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.35rem;
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.38rem;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.68rem 0.8rem;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--border-accent);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-cyan));
+      color: #04120d;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.94;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 0.78rem;
+    }
+
+    .footer-note {
+      margin-top: 1.35rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand-row">
+      <div class="brand-mark">FT</div>
+      <div>
+        <div class="brand-title">Fintrack</div>
+        <div class="brand-sub">Kasir &amp; Mutasi Portal</div>
+      </div>
+    </div>
+
+    <h1 class="heading">Masuk ke Akun Kasir</h1>
+    <p class="desc">Masukkan nama kasir / operator untuk mengakses dashboard, Deposit All Bank, dan Deposit E-Wallet DANA.</p>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="usernameInput">Nama Kasir / Username *</label>
+        <input type="text" id="usernameInput" class="form-control" placeholder="cth: Kasir_Shift1" required autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label for="pinInput">Kode Akses / PIN (Opsional)</label>
+        <input type="password" id="pinInput" class="form-control" placeholder="••••••" autocomplete="current-password" />
+      </div>
+
+      <div class="remember-row">
+        <label class="remember-label">
+          <input type="checkbox" id="rememberMe" />
+          <span>Ingat sesi di browser ini</span>
+        </label>
+        <span class="mono" style="color:var(--accent-cyan);">v1.0</span>
+      </div>
+
+      <button type="submit" class="submit-btn">Masuk Dashboard</button>
+      <div id="errorMsg" class="error-msg">Nama kasir wajib diisi sebelum masuk.</div>
+    </form>
+
+    <div class="footer-note">FINTRACK · GITHUB PAGES READY</div>
+  </div>
+
+  <script>
+    if (typeof window.redirectIfAuthenticated === "function") {
+      window.redirectIfAuthenticated("dasboard.html");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userVal = document.getElementById("usernameInput").value.trim();
+      const errEl = document.getElementById("errorMsg");
+
+      if (!userVal) {
+        errEl.style.display = "block";
+        return;
+      }
+
+      errEl.style.display = "none";
+      const remember = document.getElementById("rememberMe").checked;
+      window.setCurrentUser(userVal, remember);
+      window.location.replace("dasboard.html");
+    });
+  </script>
+</body>
+</html>
